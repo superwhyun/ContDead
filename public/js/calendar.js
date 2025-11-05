@@ -14,8 +14,8 @@ class Calendar {
     this.currentMonth = this.today.getMonth();
     this.currentYear = this.today.getFullYear();
     this.selectedDate = null;
-    this.regularDeadlineDate = null; // 정기회의 기고서 마감일 (선택한 날짜로부터 12일 전)
-    this.rgmDeadlineDate = null; // RGM 기고서 마감일 (선택한 날짜로부터 7일 전)
+    this.regularDeadlineDate = null; // 정기회의 기고서 마감일 (회의일과 제출일 제외하고 12일 전, 실제 -14일)
+    this.rgmDeadlineDate = null; // RGM 기고서 마감일 (회의일과 제출일 제외하고 7일 전, 실제 -9일)
     
     // 월, 요일 이름 배열
     this.months = [
@@ -295,17 +295,19 @@ class Calendar {
   
   /**
    * 기고서 마감일 계산 (정기회의: 12일 전, RGM: 7일 전)
+   * 주의: "12일 전"은 회의일자와 제출일자를 제외한 중간 날짜가 12일을 의미
+   * 따라서 실제 날짜 차이는 14일 (정기회의), 9일 (RGM)
    */
   calculateDeadlineDates() {
     if (this.selectedDate) {
-      // 정기회의 기고서 마감일 (선택한 날짜로부터 12일 전)
+      // 정기회의 기고서 마감일 (회의일과 제출일 제외하고 12일 전)
       const regularDeadline = new Date(this.selectedDate);
-      regularDeadline.setDate(regularDeadline.getDate() - 12);
+      regularDeadline.setDate(regularDeadline.getDate() - 14);
       this.regularDeadlineDate = regularDeadline;
-      
-      // RGM 기고서 마감일 (선택한 날짜로부터 7일 전)
+
+      // RGM 기고서 마감일 (회의일과 제출일 제외하고 7일 전)
       const rgmDeadline = new Date(this.selectedDate);
-      rgmDeadline.setDate(rgmDeadline.getDate() - 7);
+      rgmDeadline.setDate(rgmDeadline.getDate() - 9);
       this.rgmDeadlineDate = rgmDeadline;
     } else {
       this.regularDeadlineDate = null;
